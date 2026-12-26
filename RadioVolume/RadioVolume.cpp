@@ -26,6 +26,7 @@
 #include <cctype>
 #include "vise.h"
 #include "vise_menu_ext.h"
+#include "dualsense.h"
 
 namespace {
 
@@ -375,7 +376,8 @@ bool GameInFront() {
 }
 bool KeyDown(int vk) { return (GetAsyncKeyState(vk) & 0x8000) != 0; }
 
-// SDL3 is loaded by larp (bin\SDL3.dll); read the pad the same way it does.
+// SDL3 is loaded by larp (bin\SDL3.dll); read the pad the same way it does. Clancy has no SDL3.dll
+// unless the player adds it: a DualSense is then read directly (dualsense.h).
 typedef uint32_t SDL_JoystickID;
 typedef SDL_JoystickID* (__cdecl* PFN_GetGamepads)(int*);
 typedef void* (__cdecl* PFN_GetGamepadFromID)(SDL_JoystickID);
@@ -414,7 +416,17 @@ void UpdatePad(ULONGLONG now) {
     if (ids && pFree) pFree(ids);
     g_pad = pad;
 }
-bool PadDown(int b) { return g_pad && pButton && pButton(g_pad, b); }
+
+ds::Pad g_ds;
+bool g_dsLogged = false;
+void UpdateDualSense(bool wheelOpen, ULONGLONG now) {
+    g_ds.Poll(wheelOpen && !g_pad, now);
+    if (!g_dsLogged && g_ds.IsOpen()) {
+        g_dsLogged = true;
+        Log(VISE_LOG_INFO, "RadioVolume: no pad through SDL3; reading the DualSense directly");
+    }
+}
+bool PadDown(int b) { return (g_pad && pButton && pButton(g_pad, b)) || g_ds.Down(b); }
 
 // --- logic (script tick thread) --------------------------------------------
 void VISE_CALL OnTick(void*, double) {
@@ -437,6 +449,7 @@ void VISE_CALL OnTick(void*, double) {
 
     BindSDL();
     UpdatePad(now);
+    UpdateDualSense(wheel == 1, now);
 
     bool front = GameInFront();
     bool kbHeld  = front && KeyDown(g_keyHold.code);
@@ -527,7 +540,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info) {
     info->size = sizeof(*info);
     info->abi_major = VISE_ABI_MAJOR;
     info->abi_minor = VISE_ABI_MINOR;
-    static const char kName[] = "Radio Volume", kVer[] = "1.0.1-clancy.1", kAuthor[] = "LoronsoDev (offsets: SpurgtFuglen, MIT)";
+    static const char kName[] = "Radio Volume", kVer[] = "1.0.1-clancy.2", kAuthor[] = "LoronsoDev (offsets: SpurgtFuglen, MIT)";
     info->name    = {kName, sizeof(kName) - 1};
     info->version = {kVer, sizeof(kVer) - 1};
     info->author  = {kAuthor, sizeof(kAuthor) - 1};
@@ -543,7 +556,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info) {
     static const char kUiEvt[] = "radio_volume:ui_ready";
     if (host->subscribe_event(host->ctx, {kUiEvt, sizeof(kUiEvt) - 1}, OnUiReady, nullptr, &g_uiSub) != VISE_OK)
         Log(VISE_LOG_WARN, "RadioVolume: could not listen for the game-look UI; using the plain overlay");
-    Log(VISE_LOG_INFO, "RadioVolume 1.0.1-clancy.1 loaded on VISE ABI %u.%u (hold Q / D-Pad Left in a vehicle, then Up/Down or Y/B)",
+    Log(VISE_LOG_INFO, "RadioVolume 1.0.1-clancy.2 loaded on VISE ABI %u.%u (hold Q / D-Pad Left in a vehicle, then Up/Down or Y/B)",
         host->abi_major, host->abi_minor);
     return VISE_OK;
 }
@@ -554,5 +567,6 @@ VISE_PLUGIN_SHUTDOWN(const vise_host_api_v1* host) {
     if (vise_handle_valid(g_uiSub)) host->unsubscribe_event(host->ctx, g_uiSub);
     if (vise_handle_valid(g_hud))  host->unregister_hud(host->ctx, g_hud);
     if (vise_handle_valid(g_tick)) host->unregister_tick(host->ctx, g_tick);
+    g_ds.Close();
     g_host = nullptr;
 }

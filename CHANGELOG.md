@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.2.1-clancy.2
+
+The original developer of these mods is [LoronsoDev](https://github.com/LoronsoDev/gta6-vise-mods):
+thank you for making and sharing them! This is only a version of their 1.2.1 for the Clancy launcher.
+RadioVolume's idea and game offsets come from SpurgtFuglen's
+[Radio Volume Control](https://github.com/SpurgtFuglen/Radio-Volume-Control) (MIT): thank you too!
+
+### RadioVolume 1.0.1-clancy.2
+- The volume can now be changed with a DualSense (or DualSense Edge) on Clancy: hold D-Pad Left, then
+  press Triangle / Circle. RadioVolume read controllers only through `SDL3.dll`, which Clancy does not
+  ship, so no controller worked there. It now reads the DualSense directly when `SDL3.dll` is not
+  there, only while the radio wheel is open, and never changes anything on the controller.
+- Other controllers are still not read on Clancy: use the keyboard (hold Q, then Up / Down).
+
+AutoIndicators is unchanged (1.0.2-clancy.1).
+
+Status: both mods load on Clancy and find the game there. Reading a DualSense was checked by cable,
+outside the game; by Bluetooth, only with automatic tests. Turn signals and the radio volume are not
+yet confirmed in the game.
+
+RealisticDamage and ImmersiveLights are not packed here: get them from
+[LoronsoDev's releases](https://github.com/LoronsoDev/gta6-vise-mods/releases).
+
 ## 1.2.1-clancy.1
 
 The original developer of these mods is [LoronsoDev](https://github.com/LoronsoDev/gta6-vise-mods):

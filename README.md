@@ -5,24 +5,32 @@
 > for these mods and for sharing them under the MIT license!
 >
 > **This is only a version for the [Clancy](https://github.com/ka1qux/clancy-larp) launcher.** It adds
-> one thing: both mods also find the game on Clancy. It is not made or checked by LoronsoDev, so
-> please report problems of this version here, not to them.
+> two things: both mods also find the game on Clancy, and RadioVolume reads a DualSense there (hold
+> D-Pad Left, then Triangle / Circle). It is not made or checked by LoronsoDev, so please report
+> problems of this version here, not to them.
 >
 > **Not on Clancy?** Use [LoronsoDev's original releases](https://github.com/LoronsoDev/gta6-vise-mods/releases).
 >
-> **Status:** built and unit-tested, **not yet tried in the game**.
+> **Status:** both mods load on Clancy and find the game there. Reading a DualSense was checked by
+> cable, outside the game; by Bluetooth, only with automatic tests. Turn signals and the radio volume
+> are **not yet confirmed in the game**. Other controllers are not read by RadioVolume on Clancy: use
+> the keyboard (hold Q, then ↑ / ↓).
 
 > **Le développeur d'origine de ces mods est [LoronsoDev](https://github.com/LoronsoDev/gta6-vise-mods).**
 > AutoIndicators et RadioVolume sont son travail, et tout le mérite lui revient. **Merci à LoronsoDev**
 > pour ces mods et pour leur partage sous licence MIT !
 >
 > **Ceci est juste une version pour le launcher [Clancy](https://github.com/ka1qux/clancy-larp).** Elle
-> ajoute une seule chose : les deux mods trouvent aussi le jeu avec Clancy. Elle n'est ni faite ni
-> vérifiée par LoronsoDev : signale ses problèmes ici, pas à LoronsoDev.
+> ajoute deux choses : les deux mods trouvent aussi le jeu avec Clancy, et RadioVolume y lit la
+> DualSense (maintenir la flèche gauche, puis triangle / rond). Elle n'est ni faite ni vérifiée par
+> LoronsoDev : signale ses problèmes ici, pas à LoronsoDev.
 >
 > **Pas sur Clancy ?** Prends les [versions d'origine de LoronsoDev](https://github.com/LoronsoDev/gta6-vise-mods/releases).
 >
-> **État :** compilé et vérifié par des tests automatiques, **pas encore essayé en jeu**.
+> **État :** les deux mods se chargent avec Clancy et y trouvent le jeu. La lecture de la DualSense a
+> été vérifiée par câble, hors du jeu ; en Bluetooth, seulement par des tests automatiques. Les
+> clignotants et le volume de la radio ne sont **pas encore confirmés en jeu**. RadioVolume ne lit pas
+> les autres manettes avec Clancy : utilise le clavier (maintenir Q, puis ↑ / ↓).
 
 **Install on Clancy:** close the game, then extract the zip from
 [Releases](https://github.com/netscaper-74/gta6-vise-mods/releases) into `Clancy\mods\vise\`

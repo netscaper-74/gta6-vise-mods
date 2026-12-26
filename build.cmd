@@ -18,11 +18,11 @@ set CL_COMMON=/nologo /utf-8 /O2 /std:c++20 /EHsc /MT /W4 /DNOMINMAX /DWIN32_LEA
 
 pushd build
 cl %CL_COMMON% /LD ..\AutoIndicators\AutoIndicators.cpp user32.lib psapi.lib /link /OUT:AutoIndicators.asi /INCREMENTAL:NO || goto :fail
-cl %CL_COMMON% /LD ..\RadioVolume\RadioVolume.cpp user32.lib psapi.lib /link /OUT:RadioVolume.asi /INCREMENTAL:NO || goto :fail
+cl %CL_COMMON% /LD ..\RadioVolume\RadioVolume.cpp user32.lib psapi.lib hid.lib setupapi.lib /link /OUT:RadioVolume.asi /INCREMENTAL:NO || goto :fail
 cl %CL_COMMON% /LD ..\RealisticDamage\RealisticDamage.cpp user32.lib psapi.lib /link /OUT:RealisticDamage.asi /INCREMENTAL:NO || goto :fail
 cl %CL_COMMON% /LD ..\ImmersiveLights\ImmersiveLights.cpp user32.lib /link /OUT:ImmersiveLights.asi /INCREMENTAL:NO || goto :fail
 cl %CL_COMMON% /I..\AutoIndicators ..\AutoIndicators\test.cpp user32.lib psapi.lib /Fe:test_autoindicators.exe || goto :fail
-cl %CL_COMMON% /I..\RadioVolume ..\RadioVolume\test.cpp user32.lib psapi.lib /Fe:test_radiovolume.exe || goto :fail
+cl %CL_COMMON% /I..\RadioVolume ..\RadioVolume\test.cpp user32.lib psapi.lib hid.lib setupapi.lib /Fe:test_radiovolume.exe || goto :fail
 cl %CL_COMMON% /I..\RealisticDamage ..\RealisticDamage\test.cpp user32.lib psapi.lib /Fe:test_realisticdamage.exe || goto :fail
 cl %CL_COMMON% /I..\ImmersiveLights ..\ImmersiveLights\test.cpp user32.lib /Fe:test_immersivelights.exe || goto :fail
 .\test_autoindicators.exe || goto :fail

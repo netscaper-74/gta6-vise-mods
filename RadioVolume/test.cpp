@@ -32,5 +32,27 @@ int main() {
     check("image: Clancy name, other case", IsGameImage(L"Clancy-Image-b99f876b74d4a77f.DLL"), 1);
     check("image: not the runner itself", IsGameImage(L"clancy.exe"), 0);
     check("image: not another dll", IsGameImage(L"vise_core.dll"), 0);
+
+    // the DualSense, read without SDL3
+    check("path: cable", ds::IsPadPath(L"\\\\?\\hid#vid_054c&pid_0ce6&mi_03#a&1&0&0000#{4d1e55b2}"), 1);
+    check("path: Bluetooth", ds::IsPadPath(L"\\\\?\\HID#{00001124-0000-1000-8000-00805F9B34FB}_VID&0002054C_PID&0CE6#b&1&0&0000#{4d1e55b2}"), 1);
+    check("path: DualSense Edge", ds::IsPadPath(L"\\\\?\\hid#vid_054c&pid_0df2&mi_03#a&1&0&0000#{4d1e55b2}"), 1);
+    check("path: an Xbox pad", ds::IsPadPath(L"\\\\?\\hid#vid_045e&pid_0b12&ig_00#a&1&0&0000#{4d1e55b2}"), 0);
+    check("path: another Sony device", ds::IsPadPath(L"\\\\?\\hid#vid_054c&pid_0e5e#a&1&0&0000#{4d1e55b2}"), 0);
+    unsigned char r[78] = {};
+    r[0] = 0x01; r[8] = 0x08;        check("cable: nothing held", ds::Buttons(r, 64), 0);
+    r[8] = 0x06;                     check("cable: d-pad left", ds::Buttons(r, 64), 1 << 13);
+    r[8] = 0x80 | 0x06;              check("cable: d-pad left + triangle (Y)", ds::Buttons(r, 64), (1 << 13) | (1 << 3));
+    r[8] = 0x40 | 0x06;              check("cable: d-pad left + circle (B)", ds::Buttons(r, 64), (1 << 13) | (1 << 1));
+    r[8] = 0x07;                     check("cable: d-pad up-left is both", ds::Buttons(r, 64), (1 << 13) | (1 << 11));
+    r[8] = 0x08; r[9] = 0x01 | 0x02; check("cable: L1 + R1", ds::Buttons(r, 64), (1 << 9) | (1 << 10));
+    memset(r, 0, sizeof(r)); r[0] = 0x31; r[9] = 0x80 | 0x06;
+    check("Bluetooth: d-pad left + triangle", ds::Buttons(r, 78), (1 << 13) | (1 << 3));
+    memset(r, 0, sizeof(r)); r[0] = 0x01; r[5] = 0x40 | 0x06;
+    check("Bluetooth, short report: d-pad left + circle", ds::Buttons(r, 78), (1 << 13) | (1 << 1));
+    r[0] = 0x05;                     check("other reports are ignored", ds::Buttons(r, 64), 0);
+    ds::Pad none; none.Poll(false, 1);
+    check("wheel closed: the pad is not even opened", none.IsOpen(), 0);
+    check("no pad, no button", none.Down(13), 0);
     printf("%s\n", fails ? "SOME FAILED" : "ALL PASSED"); return fails;
 }
