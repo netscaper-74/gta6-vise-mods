@@ -51,6 +51,34 @@ int main() {
     memset(r, 0, sizeof(r)); r[0] = 0x01; r[5] = 0x40 | 0x06;
     check("Bluetooth, short report: d-pad left + circle", ds::Buttons(r, 78), (1 << 13) | (1 << 1));
     r[0] = 0x05;                     check("other reports are ignored", ds::Buttons(r, 64), 0);
+
+    // the left stick as volume up / down
+    const int up = 1 << ds::kStickUp, down = 1 << ds::kStickDown, left = 1 << 13;
+    memset(r, 0, sizeof(r)); r[0] = 0x01; r[1] = 0x80; r[2] = 0x80; r[8] = 0x06;
+    check("cable: stick at rest", ds::Buttons(r, 64), left);
+    r[2] = 0x00;                     check("cable: d-pad left + stick up", ds::Buttons(r, 64), left | up);
+    r[2] = 0xFF;                     check("cable: d-pad left + stick down", ds::Buttons(r, 64), left | down);
+    r[2] = 0x58;                     check("cable: stick a little up is nothing", ds::Buttons(r, 64), left);
+    r[1] = 0x00; r[2] = 0x20;        check("cable: steering left, a bit up, is nothing", ds::Buttons(r, 64), left);
+    memset(r, 0, sizeof(r)); r[0] = 0x31; r[2] = 0x80; r[3] = 0xFF; r[9] = 0x06;
+    check("Bluetooth: d-pad left + stick down", ds::Buttons(r, 78), left | down);
+    memset(r, 0, sizeof(r)); r[0] = 0x01; r[1] = 0x80; r[2] = 0x00; r[5] = 0x06;
+    check("Bluetooth, short report: d-pad left + stick up", ds::Buttons(r, 78), left | up);
+    WritePrivateProfileStringA("RadioVolume", "PadUp", "LStickUp", g_iniPath);
+    WritePrivateProfileStringA("RadioVolume", "PadDown", "LStickDown", g_iniPath);
+    LoadSettings(true);
+    check("PadUp = LStickUp", g_padUp.code, ds::kStickUp);       checks("PadUp icon", g_padUp.icon, "btn_ls_up");
+    check("PadDown = LStickDown", g_padDown.code, ds::kStickDown); checks("PadDown icon", g_padDown.icon, "btn_ls_down");
+    DeleteFileA(g_iniPath);
+    // the same through SDL3 (other launchers): axis 0 = x, 1 = y, down is +
+    static int16_t ax[2];
+    g_pad = &ax; pAxis = [](void*, int a) -> int16_t { return ax[a]; };
+    pButton = [](void*, int) { return false; };
+    ax[1] = -32768;                  check("SDL3: stick up", PadDown(ds::kStickUp), 1); check("SDL3: up is not down", PadDown(ds::kStickDown), 0);
+    ax[1] = 32767;                   check("SDL3: stick down", PadDown(ds::kStickDown), 1);
+    ax[0] = 32767; ax[1] = 20000;    check("SDL3: steering right is nothing", PadDown(ds::kStickDown), 0);
+    g_pad = nullptr; pAxis = nullptr; pButton = nullptr;
+
     ds::Pad none; none.Poll(false, 1);
     check("wheel closed: the pad is not even opened", none.IsOpen(), 0);
     check("no pad, no button", none.Down(13), 0);

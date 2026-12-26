@@ -29,17 +29,31 @@ inline bool IsPadPath(const wchar_t* path) {
     return false;
 }
 
+// The left stick pushed up / down counts as a button too, numbered past SDL3's own (which end at 25).
+constexpr int kStickUp = 28, kStickDown = 29;
+
+// Which of the two the stick at x, y presses (-1 .. 1, down is +): at least half way, and more up or
+// down than sideways, so that steering does not count. -1: neither.
+inline int StickButton(float x, float y) {
+    const float ax = x < 0 ? -x : x, ay = y < 0 ? -y : y;
+    if (ay < 0.5f || ay <= ax) return -1;
+    return y < 0 ? kStickUp : kStickDown;
+}
+
 // The buttons held in one report, as bits numbered like SDL3's gamepad buttons (bit 0 = A / cross
 // ... bit 14 = D-pad right), so the settings mean the same on every launcher.
 inline uint32_t Buttons(const uint8_t* r, size_t n) {
     const uint8_t* b;                                              // d-pad + shapes, then shoulders
-    if (n == kUsbReport && r[0] == 0x01) b = r + 8;                // cable
-    else if (n == kBluetoothReport && r[0] == 0x31) b = r + 9;     // Bluetooth, full report
-    else if ((n == 10 || n == kBluetoothReport) && r[0] == 0x01) b = r + 5;  // Bluetooth, short report
+    const uint8_t* s;                                              // left stick: x, y (0 = left / up)
+    if (n == kUsbReport && r[0] == 0x01) { b = r + 8; s = r + 1; }                // cable
+    else if (n == kBluetoothReport && r[0] == 0x31) { b = r + 9; s = r + 2; }     // Bluetooth, full report
+    else if ((n == 10 || n == kBluetoothReport) && r[0] == 0x01) { b = r + 5; s = r + 1; }  // Bluetooth, short report
     else return 0;
 
     uint32_t out = 0;
     auto set = [&](bool held, int button) { if (held) out |= 1u << button; };
+    const int stick = StickButton((s[0] - 127.5f) / 127.5f, (s[1] - 127.5f) / 127.5f);
+    if (stick >= 0) set(true, stick);
     const int hat = b[0] & 0x0F;                                   // 0 = up, clockwise, 8 = released
     set(hat == 7 || hat == 0 || hat == 1, 11);                     // d-pad up
     set(hat >= 3 && hat <= 5, 12);                                 // down

@@ -46,6 +46,7 @@ const PadButton kPadButtons[] = {
     {"LB", 9, "btn_lb"}, {"RB", 10, "btn_rb"},
     {"DPadUp", 11, "btn_dpad_up"}, {"DPadDown", 12, "btn_dpad_down"},
     {"DPadLeft", 13, "btn_dpad_left"}, {"DPadRight", 14, "btn_dpad_right"},
+    {"LStickUp", ds::kStickUp, "btn_ls_up"}, {"LStickDown", ds::kStickDown, "btn_ls_down"},
 };
 struct Key { const char* name; int vk; };
 const Key kKeys[] = {
@@ -76,7 +77,7 @@ const char kDefaultIni[] =
 "; With VISE Menu installed the same settings are under Extensions & Custom Menus.\r\n"
 "\r\n"
 "[RadioVolume]\r\n"
-"; Controller buttons: A B X Y LB RB LS RS View Menu DPadUp DPadDown DPadLeft DPadRight\r\n"
+"; Controller buttons: A B X Y LB RB LS RS View Menu DPadUp DPadDown DPadLeft DPadRight LStickUp LStickDown\r\n"
 "PadUp=Y\r\n"
 "PadDown=B\r\n"
 "\r\n"
@@ -144,7 +145,8 @@ int g_menuTries = 0;
 std::atomic<bool> g_reloadNow{false}, g_resetNow{false};
 vise_menu_ext_handle_t g_mDummy = 0;   // rows nobody changes later (the API needs a handle out)
 const char kPage[] = "loronsodev_radiovolume";
-const char* const kPadNames[] = {"A", "B", "X", "Y", "LB", "RB", "LS", "RS", "View", "Menu", "DPadUp", "DPadDown", "DPadLeft", "DPadRight"};
+const char* const kPadNames[] = {"A", "B", "X", "Y", "LB", "RB", "LS", "RS", "View", "Menu", "DPadUp", "DPadDown", "DPadLeft", "DPadRight",
+                                 "LStickUp", "LStickDown"};
 const char* const kKeyNames[] = {"Q", "E", "R", "F", "T", "G", "Z", "X", "C", "V", "B", "N", "M", "Up", "Down", "Left", "Right",
                                  "PageUp", "PageDown", "Home", "End", "Insert", "Delete", "Add", "Subtract"};
 constexpr uint32_t kPadCount = sizeof(kPadNames) / sizeof(kPadNames[0]);
@@ -383,9 +385,10 @@ typedef SDL_JoystickID* (__cdecl* PFN_GetGamepads)(int*);
 typedef void* (__cdecl* PFN_GetGamepadFromID)(SDL_JoystickID);
 typedef void* (__cdecl* PFN_OpenGamepad)(SDL_JoystickID);
 typedef bool  (__cdecl* PFN_GetGamepadButton)(void*, int);
+typedef int16_t (__cdecl* PFN_GetGamepadAxis)(void*, int);
 typedef void  (__cdecl* PFN_free)(void*);
 PFN_GetGamepads pGetGamepads; PFN_GetGamepadFromID pFromID; PFN_OpenGamepad pOpen;
-PFN_GetGamepadButton pButton; PFN_free pFree;
+PFN_GetGamepadButton pButton; PFN_GetGamepadAxis pAxis; PFN_free pFree;
 bool g_sdlTried = false;
 void* g_pad = nullptr;
 ULONGLONG g_padCheck = 0;
@@ -399,6 +402,7 @@ void BindSDL() {
     pFromID      = (PFN_GetGamepadFromID)GetProcAddress(sdl, "SDL_GetGamepadFromID");
     pOpen        = (PFN_OpenGamepad)GetProcAddress(sdl, "SDL_OpenGamepad");
     pButton      = (PFN_GetGamepadButton)GetProcAddress(sdl, "SDL_GetGamepadButton");
+    pAxis        = (PFN_GetGamepadAxis)GetProcAddress(sdl, "SDL_GetGamepadAxis");
     pFree        = (PFN_free)GetProcAddress(sdl, "SDL_free");
     if (!(pGetGamepads && pButton)) Log(VISE_LOG_INFO, "RadioVolume: SDL3 pad functions not found; keyboard only");
 }
@@ -426,7 +430,13 @@ void UpdateDualSense(bool wheelOpen, ULONGLONG now) {
         Log(VISE_LOG_INFO, "RadioVolume: no pad through SDL3; reading the DualSense directly");
     }
 }
-bool PadDown(int b) { return (g_pad && pButton && pButton(g_pad, b)) || g_ds.Down(b); }
+bool PadDown(int b) {
+    if (b == ds::kStickUp || b == ds::kStickDown) {
+        if (g_pad && pAxis && ds::StickButton(pAxis(g_pad, 0) / 32767.f, pAxis(g_pad, 1) / 32767.f) == b) return true;
+        return g_ds.Down(b);
+    }
+    return (g_pad && pButton && pButton(g_pad, b)) || g_ds.Down(b);
+}
 
 // --- logic (script tick thread) --------------------------------------------
 void VISE_CALL OnTick(void*, double) {
@@ -540,7 +550,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info) {
     info->size = sizeof(*info);
     info->abi_major = VISE_ABI_MAJOR;
     info->abi_minor = VISE_ABI_MINOR;
-    static const char kName[] = "Radio Volume", kVer[] = "1.0.1-clancy.2", kAuthor[] = "LoronsoDev (offsets: SpurgtFuglen, MIT)";
+    static const char kName[] = "Radio Volume", kVer[] = "1.0.1-clancy.3", kAuthor[] = "LoronsoDev (offsets: SpurgtFuglen, MIT)";
     info->name    = {kName, sizeof(kName) - 1};
     info->version = {kVer, sizeof(kVer) - 1};
     info->author  = {kAuthor, sizeof(kAuthor) - 1};
@@ -556,7 +566,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info) {
     static const char kUiEvt[] = "radio_volume:ui_ready";
     if (host->subscribe_event(host->ctx, {kUiEvt, sizeof(kUiEvt) - 1}, OnUiReady, nullptr, &g_uiSub) != VISE_OK)
         Log(VISE_LOG_WARN, "RadioVolume: could not listen for the game-look UI; using the plain overlay");
-    Log(VISE_LOG_INFO, "RadioVolume 1.0.1-clancy.2 loaded on VISE ABI %u.%u (hold Q / D-Pad Left in a vehicle, then Up/Down or Y/B)",
+    Log(VISE_LOG_INFO, "RadioVolume 1.0.1-clancy.3 loaded on VISE ABI %u.%u (hold Q / D-Pad Left in a vehicle, then Up/Down or Y/B)",
         host->abi_major, host->abi_minor);
     return VISE_OK;
 }

@@ -9,11 +9,15 @@
 > D-Pad Left, then Triangle / Circle). It is not made or checked by LoronsoDev, so please report
 > problems of this version here, not to them.
 >
+> **Does Circle also skip a song?** Some Spotify mods use the same buttons. Put the volume on the left
+> stick instead: `PadUp=LStickUp` and `PadDown=LStickDown` in `plugins\RadioVolume\RadioVolume.ini`,
+> or pick them in VISE Menu (Extensions & Custom Menus → Radio Volume).
+>
 > **Not on Clancy?** Use [LoronsoDev's original releases](https://github.com/LoronsoDev/gta6-vise-mods/releases).
 >
-> **Status:** used in the game on Clancy 2.1.0, with a DualSense connected by cable. Reading it by
-> Bluetooth was only checked with automatic tests. Other controllers are not read by RadioVolume on
-> Clancy: use the keyboard (hold Q, then ↑ / ↓).
+> **Status:** used in the game on Clancy 2.1.0, with a DualSense connected by cable. The left stick
+> and Bluetooth were only checked with automatic tests so far. Other controllers are not read by
+> RadioVolume on Clancy: use the keyboard (hold Q, then ↑ / ↓).
 
 > **Le développeur d'origine de ces mods est [LoronsoDev](https://github.com/LoronsoDev/gta6-vise-mods).**
 > AutoIndicators et RadioVolume sont son travail, et tout le mérite lui revient. **Merci à LoronsoDev**
@@ -24,11 +28,16 @@
 > DualSense (maintenir la flèche gauche, puis triangle / rond). Elle n'est ni faite ni vérifiée par
 > LoronsoDev : signale ses problèmes ici, pas à LoronsoDev.
 >
+> **Rond change aussi de musique ?** Certains mods Spotify utilisent les mêmes boutons. Mets alors le
+> volume sur le joystick gauche : `PadUp=LStickUp` et `PadDown=LStickDown` dans
+> `plugins\RadioVolume\RadioVolume.ini`, ou choisis-les dans le menu VISE (Extensions & Custom Menus →
+> Radio Volume).
+>
 > **Pas sur Clancy ?** Prends les [versions d'origine de LoronsoDev](https://github.com/LoronsoDev/gta6-vise-mods/releases).
 >
-> **État :** utilisés en jeu avec Clancy 2.1.0 et une DualSense branchée par câble. Sa lecture en
-> Bluetooth n'a été vérifiée que par des tests automatiques. RadioVolume ne lit pas les autres
-> manettes avec Clancy : utilise le clavier (maintenir Q, puis ↑ / ↓).
+> **État :** utilisés en jeu avec Clancy 2.1.0 et une DualSense branchée par câble. Le joystick gauche
+> et le Bluetooth n'ont été vérifiés que par des tests automatiques pour l'instant. RadioVolume ne lit
+> pas les autres manettes avec Clancy : utilise le clavier (maintenir Q, puis ↑ / ↓).
 
 **Install on Clancy:** close the game, then extract the zip from
 [Releases](https://github.com/netscaper-74/gta6-vise-mods/releases) into `Clancy\mods\vise\`

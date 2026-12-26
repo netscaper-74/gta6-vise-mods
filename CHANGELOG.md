@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.2.1-clancy.3
+
+The original developer of these mods is [LoronsoDev](https://github.com/LoronsoDev/gta6-vise-mods):
+thank you for making and sharing them! This is only a version of their 1.2.1 for the Clancy launcher.
+RadioVolume's idea and game offsets come from SpurgtFuglen's
+[Radio Volume Control](https://github.com/SpurgtFuglen/Radio-Volume-Control) (MIT): thank you too!
+
+### RadioVolume 1.0.1-clancy.3
+- The volume can now also be put on the left stick, for people whose other mods already use Triangle /
+  Circle in the radio wheel (a Spotify mod that skips songs with Circle, for example). In
+  `plugins\RadioVolume\RadioVolume.ini` write `PadUp=LStickUp` and `PadDown=LStickDown`, or pick them
+  in VISE Menu: Extensions & Custom Menus > Radio Volume. Then hold D-Pad Left and push the stick up
+  or down. Pushing it sideways, as when steering, does nothing.
+- Triangle / Circle stay the default, and settings you already saved are kept.
+
+AutoIndicators is unchanged (1.0.2-clancy.1).
+
+Status: the left stick was only checked with automatic tests, not yet in the game. The version before
+(1.2.1-clancy.2) was used in the game on Clancy 2.1.0, with a DualSense connected by cable.
+
+RealisticDamage and ImmersiveLights are not packed here: get them from
+[LoronsoDev's releases](https://github.com/LoronsoDev/gta6-vise-mods/releases).
+
 ## 1.2.1-clancy.2
 
 The original developer of these mods is [LoronsoDev](https://github.com/LoronsoDev/gta6-vise-mods):
