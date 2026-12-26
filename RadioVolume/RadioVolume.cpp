@@ -9,7 +9,7 @@
 //   then Up/Down (keyboard) or Y/B (pad) to step the volume 0..10.
 //
 // Volume = the game's master media volume, an int32 0..10 at
-//   larp-image-<hash>.dll + 0x9F15E98   (game build 1.0.2.1)
+//   larp-image-<hash>.dll (clancy-image-<hash>.dll on Clancy) + 0x9F15E98   (game build 1.0.2.1)
 // Gate   = a byte that is 1 while the radio wheel is open, at + 0x9E2FF10.
 // Offsets from SpurgtFuglen/Radio-Volume-Control docs/offsets.md.
 //
@@ -316,6 +316,13 @@ void Disable(const char* why) {
 }
 
 // --- game image -------------------------------------------------------------
+// The runner loads the game's code from a copy it names itself:
+//   larp-image-<hash>.dll    larp, larp-more-better, VODKA, ...
+//   clancy-image-<hash>.dll  Clancy
+bool IsGameImage(const wchar_t* name) {
+    return _wcsnicmp(name, L"larp-image-", 11) == 0 || _wcsnicmp(name, L"clancy-image-", 13) == 0;
+}
+
 uintptr_t FindLarpImage() {
     HMODULE mods[1024]; DWORD need = 0;
     if (!EnumProcessModules(GetCurrentProcess(), mods, sizeof(mods), &need)) return 0;
@@ -324,7 +331,7 @@ uintptr_t FindLarpImage() {
     for (DWORD i = 0; i < n; i++) {
         wchar_t name[MAX_PATH];
         if (GetModuleBaseNameW(GetCurrentProcess(), mods[i], name, MAX_PATH) &&
-            _wcsnicmp(name, L"larp-image-", 11) == 0)
+            IsGameImage(name))
             return (uintptr_t)mods[i];
     }
     return 0;
@@ -332,14 +339,14 @@ uintptr_t FindLarpImage() {
 
 bool Resolve() {
     if (g_base) return true;
-    if (g_resolveTries++ > 600) { Disable("no larp-image-* module found"); return false; }
+    if (g_resolveTries++ > 600) { Disable("no larp-image-* or clancy-image-* module found"); return false; }
     uintptr_t base = FindLarpImage();
     if (!base) return false;
 
     vise_target_image_info_v1 info{}; info.size = sizeof(info);
     if (g_host->target_image && g_host->target_image(g_host->ctx, &info) == VISE_OK) {
         if (info.base_address != base)
-            Log(VISE_LOG_WARN, "RadioVolume: VISE target image 0x%llx differs from larp-image 0x%llx; using larp-image",
+            Log(VISE_LOG_WARN, "RadioVolume: VISE target image 0x%llx differs from the runner's image 0x%llx; using the runner's",
                 (unsigned long long)info.base_address, (unsigned long long)base);
         if (info.build.len && !(info.build.len == 7 && memcmp(info.build.data, "1.0.2.1", 7) == 0)) {
             Disable("game build is not 1.0.2.1");
@@ -520,7 +527,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info) {
     info->size = sizeof(*info);
     info->abi_major = VISE_ABI_MAJOR;
     info->abi_minor = VISE_ABI_MINOR;
-    static const char kName[] = "Radio Volume", kVer[] = "1.0.1", kAuthor[] = "LoronsoDev (offsets: SpurgtFuglen, MIT)";
+    static const char kName[] = "Radio Volume", kVer[] = "1.0.1-clancy.1", kAuthor[] = "LoronsoDev (offsets: SpurgtFuglen, MIT)";
     info->name    = {kName, sizeof(kName) - 1};
     info->version = {kVer, sizeof(kVer) - 1};
     info->author  = {kAuthor, sizeof(kAuthor) - 1};
@@ -536,7 +543,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info) {
     static const char kUiEvt[] = "radio_volume:ui_ready";
     if (host->subscribe_event(host->ctx, {kUiEvt, sizeof(kUiEvt) - 1}, OnUiReady, nullptr, &g_uiSub) != VISE_OK)
         Log(VISE_LOG_WARN, "RadioVolume: could not listen for the game-look UI; using the plain overlay");
-    Log(VISE_LOG_INFO, "RadioVolume 1.0.1 loaded on VISE ABI %u.%u (hold Q / D-Pad Left in a vehicle, then Up/Down or Y/B)",
+    Log(VISE_LOG_INFO, "RadioVolume 1.0.1-clancy.1 loaded on VISE ABI %u.%u (hold Q / D-Pad Left in a vehicle, then Up/Down or Y/B)",
         host->abi_major, host->abi_minor);
     return VISE_OK;
 }

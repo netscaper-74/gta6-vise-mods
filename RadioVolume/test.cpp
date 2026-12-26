@@ -27,5 +27,10 @@ int main() {
     check("hold is fixed to DPadLeft", g_padHold.code, 13);
     check("hold key is fixed to Q", g_keyHold.code, 'Q');
     DeleteFileA(g_iniPath);
+    check("image: larp name", IsGameImage(L"larp-image-b99f876b74d4a77f.dll"), 1);
+    check("image: Clancy name", IsGameImage(L"clancy-image-b99f876b74d4a77f.dll"), 1);
+    check("image: Clancy name, other case", IsGameImage(L"Clancy-Image-b99f876b74d4a77f.DLL"), 1);
+    check("image: not the runner itself", IsGameImage(L"clancy.exe"), 0);
+    check("image: not another dll", IsGameImage(L"vise_core.dll"), 0);
     printf("%s\n", fails ? "SOME FAILED" : "ALL PASSED"); return fails;
 }

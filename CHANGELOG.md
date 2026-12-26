@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.2.1-clancy.1
+
+Fork of LoronsoDev's 1.2.1, for the Clancy launcher. Not yet tried in the game: only the build and
+the unit tests were run.
+
+### AutoIndicators 1.0.2-clancy.1, RadioVolume 1.0.1-clancy.1
+- Both now find the game on Clancy too, which names the game's code `clancy-image-<hash>.dll`
+  where the other launchers name it `larp-image-<hash>.dll`. Nothing else is changed, and they
+  should still work the same way on the other launchers.
+
+RealisticDamage and ImmersiveLights are not packed here: get them from
+[LoronsoDev's releases](https://github.com/LoronsoDev/gta6-vise-mods/releases).
+
 ## 1.2.1
 
 ### AutoIndicators 1.0.2, RealisticDamage 1.0.2, ImmersiveLights 1.0.1

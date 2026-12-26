@@ -88,6 +88,13 @@ void Break(const char* why) {
 bool ReadU64(uintptr_t a, uint64_t& o) { __try { o = *(volatile uint64_t*)a; return true; } __except (EXCEPTION_EXECUTE_HANDLER) { return false; } }
 bool ReadU8(uintptr_t a, uint8_t& o)   { __try { o = *(volatile uint8_t*)a;  return true; } __except (EXCEPTION_EXECUTE_HANDLER) { return false; } }
 
+// The runner loads the game's code from a copy it names itself:
+//   larp-image-<hash>.dll    larp, larp-more-better, VODKA, ...
+//   clancy-image-<hash>.dll  Clancy
+bool IsGameImage(const wchar_t* name) {
+    return _wcsnicmp(name, L"larp-image-", 11) == 0 || _wcsnicmp(name, L"clancy-image-", 13) == 0;
+}
+
 uintptr_t FindLarpImage() {
     HMODULE mods[1024]; DWORD need = 0;
     if (!EnumProcessModules(GetCurrentProcess(), mods, sizeof(mods), &need)) return 0;
@@ -95,7 +102,7 @@ uintptr_t FindLarpImage() {
     for (DWORD i = 0; i < n; i++) {
         wchar_t name[MAX_PATH];
         if (GetModuleBaseNameW(GetCurrentProcess(), mods[i], name, MAX_PATH) &&
-            _wcsnicmp(name, L"larp-image-", 11) == 0) return (uintptr_t)mods[i];
+            IsGameImage(name)) return (uintptr_t)mods[i];
     }
     return 0;
 }
@@ -632,7 +639,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info) {
     g_host = host;
     info->size = sizeof(*info);
     info->abi_major = VISE_ABI_MAJOR; info->abi_minor = VISE_ABI_MINOR;
-    static const char kName[] = "Auto Indicators", kVer[] = "1.0.2", kAuthor[] = "LoronsoDev";
+    static const char kName[] = "Auto Indicators", kVer[] = "1.0.2-clancy.1", kAuthor[] = "LoronsoDev";
     info->name = {kName, sizeof(kName) - 1}; info->version = {kVer, sizeof(kVer) - 1}; info->author = {kAuthor, sizeof(kAuthor) - 1};
 
     // the hashes above were read for 1.0.2.1 and are called by hash; the names only serve this
@@ -652,7 +659,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info) {
     InitSettingsPath();
     if (g_iniPath[0]) LoadSettings(true);
     if (host->register_script(host->ctx, Script, nullptr, &g_script) != VISE_OK) return VISE_ERR_UNAVAILABLE;
-    Log(VISE_LOG_INFO, "AutoIndicators 1.0.2 loaded (Ctrl+Shift+I toggles); using the game's junctions");
+    Log(VISE_LOG_INFO, "AutoIndicators 1.0.2-clancy.1 loaded (Ctrl+Shift+I toggles); using the game's junctions");
     return VISE_OK;
 }
 

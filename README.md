@@ -1,3 +1,28 @@
+# LoronsoDev's AutoIndicators and RadioVolume, for Clancy
+
+> **This is a fork.** AutoIndicators and RadioVolume are made by
+> [LoronsoDev](https://github.com/LoronsoDev/gta6-vise-mods) (MIT license). All the credit for the
+> mods is theirs. This copy only adds one thing: both mods also find the game on the
+> [Clancy](https://github.com/ka1qux/clancy-larp) launcher. It is not made or checked by LoronsoDev:
+> please report problems of this version here, not to them.
+>
+> **Status:** built and unit-tested, **not yet tried in the game**.
+>
+> **Not on Clancy?** Use [LoronsoDev's own releases](https://github.com/LoronsoDev/gta6-vise-mods/releases).
+
+**Install on Clancy:** close the game, then extract the zip from
+[Releases](https://github.com/netscaper-74/gta6-vise-mods/releases) into `Clancy\mods\vise\`
+(the folder with `vise_core.dll`).
+
+**Installation sur Clancy :** ferme le jeu, puis extrais le zip de la page
+[Releases](https://github.com/netscaper-74/gta6-vise-mods/releases) dans `Clancy\mods\vise\`
+(le dossier qui contient `vise_core.dll`). Les mods sont de LoronsoDev ; cette copie ajoute
+seulement la prise en charge de Clancy.
+
+Below is LoronsoDev's own README.
+
+---
+
 # LoronsoDev mods for GTA VI (VISE)
 
 Four mods for GTA VI **1.0.2.1** running on a larp-based runner with **VISE**

@@ -39,12 +39,12 @@ jobs:
 
           # each mod's own version, for the title
           $vers = [ordered]@{}
-          foreach ($m in 'AutoIndicators', 'RadioVolume', 'RealisticDamage', 'ImmersiveLights') {
-            $line = Select-String -Path "$m/$m.cpp" -Pattern 'kVer\[\] = "([0-9.]+)"' | Select-Object -First 1
+          foreach ($m in 'AutoIndicators', 'RadioVolume') {
+            $line = Select-String -Path "$m/$m.cpp" -Pattern 'kVer\[\] = "([0-9A-Za-z.-]+)"' | Select-Object -First 1
             $vers[$m] = $line.Matches[0].Groups[1].Value
           }
           # the tag is the release version: it must be the newest "## X.Y.Z" in CHANGELOG.md
-          $rel = (Select-String -Path CHANGELOG.md -Pattern '^## ([0-9]+\.[0-9]+\.[0-9]+)' | Select-Object -First 1).Matches[0].Groups[1].Value
+          $rel = (Select-String -Path CHANGELOG.md -Pattern '^## ([0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?)' | Select-Object -First 1).Matches[0].Groups[1].Value
           if ($rel -ne $ver) { throw "Tag $tag is not the newest CHANGELOG.md version ($rel)" }
 
           # notes: this version's section of CHANGELOG.md ("## 1.1.0 ..." up to the next "## ")
@@ -58,5 +58,6 @@ jobs:
           $notes += 'Install: close the game, extract a zip into the VISE folder (the one with `vise_core.dll`), start the game. See the README for details.'
           Set-Content release-notes.md $notes -Encoding utf8
 
-          $title = "LoronsoDev GTA VI mods $ver (" + (($vers.GetEnumerator() | ForEach-Object { "$($_.Key) $($_.Value)" }) -join ", ") + ")"
-          gh release create $tag (Get-ChildItem dist/*.zip).FullName --title $title --notes-file release-notes.md
+          $title = "LoronsoDev's mods for Clancy: " + (($vers.GetEnumerator() | ForEach-Object { "$($_.Key) $($_.Value)" }) -join ", ")
+          # a pre-release until the mods were tried in the game on Clancy
+          gh release create $tag (Get-ChildItem dist/*.zip).FullName --title $title --notes-file release-notes.md --prerelease
