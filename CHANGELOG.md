@@ -16,9 +16,8 @@ RadioVolume's idea and game offsets come from SpurgtFuglen's
 
 AutoIndicators is unchanged (1.0.2-clancy.1).
 
-Status: both mods load on Clancy and find the game there. Reading a DualSense was checked by cable,
-outside the game; by Bluetooth, only with automatic tests. Turn signals and the radio volume are not
-yet confirmed in the game.
+Status: used in the game on Clancy 2.1.0, with a DualSense connected by cable. Reading it by
+Bluetooth was only checked with automatic tests.
 
 RealisticDamage and ImmersiveLights are not packed here: get them from
 [LoronsoDev's releases](https://github.com/LoronsoDev/gta6-vise-mods/releases).
