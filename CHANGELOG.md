@@ -2,8 +2,11 @@
 
 ## 1.2.1-clancy.1
 
-Fork of LoronsoDev's 1.2.1, for the Clancy launcher. Not yet tried in the game: only the build and
-the unit tests were run.
+The original developer of these mods is [LoronsoDev](https://github.com/LoronsoDev/gta6-vise-mods):
+thank you for making and sharing them! This is only a version of their 1.2.1 for the Clancy launcher.
+RadioVolume's idea and game offsets come from SpurgtFuglen's
+[Radio Volume Control](https://github.com/SpurgtFuglen/Radio-Volume-Control) (MIT): thank you too!
+Not yet tried in the game: only the build and the unit tests were run.
 
 ### AutoIndicators 1.0.2-clancy.1, RadioVolume 1.0.1-clancy.1
 - Both now find the game on Clancy too, which names the game's code `clancy-image-<hash>.dll`

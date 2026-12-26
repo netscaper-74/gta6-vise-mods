@@ -1,14 +1,28 @@
 # LoronsoDev's AutoIndicators and RadioVolume, for Clancy
 
-> **This is a fork.** AutoIndicators and RadioVolume are made by
-> [LoronsoDev](https://github.com/LoronsoDev/gta6-vise-mods) (MIT license). All the credit for the
-> mods is theirs. This copy only adds one thing: both mods also find the game on the
-> [Clancy](https://github.com/ka1qux/clancy-larp) launcher. It is not made or checked by LoronsoDev:
+> **The original developer of these mods is [LoronsoDev](https://github.com/LoronsoDev/gta6-vise-mods).**
+> They made AutoIndicators and RadioVolume, and all the credit is theirs. **Thank you, LoronsoDev,**
+> for these mods and for sharing them under the MIT license!
+>
+> **This is only a version for the [Clancy](https://github.com/ka1qux/clancy-larp) launcher.** It adds
+> one thing: both mods also find the game on Clancy. It is not made or checked by LoronsoDev, so
 > please report problems of this version here, not to them.
 >
-> **Status:** built and unit-tested, **not yet tried in the game**.
+> **Not on Clancy?** Use [LoronsoDev's original releases](https://github.com/LoronsoDev/gta6-vise-mods/releases).
 >
-> **Not on Clancy?** Use [LoronsoDev's own releases](https://github.com/LoronsoDev/gta6-vise-mods/releases).
+> **Status:** built and unit-tested, **not yet tried in the game**.
+
+> **Le développeur d'origine de ces mods est [LoronsoDev](https://github.com/LoronsoDev/gta6-vise-mods).**
+> AutoIndicators et RadioVolume sont son travail, et tout le mérite lui revient. **Merci à LoronsoDev**
+> pour ces mods et pour leur partage sous licence MIT !
+>
+> **Ceci est juste une version pour le launcher [Clancy](https://github.com/ka1qux/clancy-larp).** Elle
+> ajoute une seule chose : les deux mods trouvent aussi le jeu avec Clancy. Elle n'est ni faite ni
+> vérifiée par LoronsoDev : signale ses problèmes ici, pas à LoronsoDev.
+>
+> **Pas sur Clancy ?** Prends les [versions d'origine de LoronsoDev](https://github.com/LoronsoDev/gta6-vise-mods/releases).
+>
+> **État :** compilé et vérifié par des tests automatiques, **pas encore essayé en jeu**.
 
 **Install on Clancy:** close the game, then extract the zip from
 [Releases](https://github.com/netscaper-74/gta6-vise-mods/releases) into `Clancy\mods\vise\`
@@ -16,8 +30,7 @@
 
 **Installation sur Clancy :** ferme le jeu, puis extrais le zip de la page
 [Releases](https://github.com/netscaper-74/gta6-vise-mods/releases) dans `Clancy\mods\vise\`
-(le dossier qui contient `vise_core.dll`). Les mods sont de LoronsoDev ; cette copie ajoute
-seulement la prise en charge de Clancy.
+(le dossier qui contient `vise_core.dll`).
 
 Below is LoronsoDev's own README.
 
