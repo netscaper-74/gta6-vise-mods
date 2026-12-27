@@ -17,8 +17,9 @@
 >
 > **Status:** used in the game on Clancy 2.1.0, with a DualSense connected by cable. The left stick
 > and Bluetooth were only checked with automatic tests so far. Other controllers are not read by
-> RadioVolume on Clancy: use the keyboard (hold Q, then ↑ / ↓). With ViceHook, both mods were
-> only started outside the game so far (ViceHook 0.16.0, Victory Bogdy V3.2 DELUXE).
+> RadioVolume on Clancy: use the keyboard (hold Q, then ↑ / ↓). With ViceHook (Victory
+> Bogdy), take 1.2.1-clancy.5 or newer: the one before did not work there. The fix was checked with
+> automatic tests and outside the game (ViceHook 0.16.0), not yet in the game.
 
 > **Le développeur d'origine de ces mods est [LoronsoDev](https://github.com/LoronsoDev/gta6-vise-mods).**
 > AutoIndicators et RadioVolume sont son travail, et tout le mérite lui revient. **Merci à LoronsoDev**
@@ -38,9 +39,9 @@
 >
 > **État :** utilisés en jeu avec Clancy 2.1.0 et une DualSense branchée par câble. Le joystick gauche
 > et le Bluetooth n'ont été vérifiés que par des tests automatiques pour l'instant. RadioVolume ne lit
-> pas les autres manettes avec Clancy : utilise le clavier (maintenir Q, puis ↑ / ↓). Avec ViceHook,
-> les deux mods ont seulement été démarrés hors du jeu pour l'instant (ViceHook 0.16.0, Victory Bogdy
-> V3.2 DELUXE).
+> pas les autres manettes avec Clancy : utilise le clavier (maintenir Q, puis ↑ / ↓). Avec ViceHook
+> (Victory Bogdy), prends la 1.2.1-clancy.5 ou plus récente : celle d'avant n'y marchait pas. La
+> correction a été vérifiée par des tests automatiques et hors du jeu (ViceHook 0.16.0), pas encore en jeu.
 
 **Install on Clancy:** close the game, then extract the zip from
 [Releases](https://github.com/netscaper-74/gta6-vise-mods/releases) into `Clancy\mods\vise\`

@@ -86,8 +86,8 @@ void Break(const char* why) {
 }
 
 // ------------------------------------------------------------------ memory --
-bool ReadU64(uintptr_t a, uint64_t& o) { __try { o = *(volatile uint64_t*)a; return true; } __except (EXCEPTION_EXECUTE_HANDLER) { return false; } }
-bool ReadU8(uintptr_t a, uint8_t& o)   { __try { o = *(volatile uint8_t*)a;  return true; } __except (EXCEPTION_EXECUTE_HANDLER) { return false; } }
+bool ReadU64(uintptr_t a, uint64_t& o) { __try { RawRead(a, o); return true; } __except (EXCEPTION_EXECUTE_HANDLER) { return false; } }
+bool ReadU8(uintptr_t a, uint8_t& o)   { __try { RawRead(a, o);  return true; } __except (EXCEPTION_EXECUTE_HANDLER) { return false; } }
 
 // The runner loads the game's code from a copy it names itself:
 //   larp-image-<hash>.dll    larp, larp-more-better, VODKA, ...
@@ -103,7 +103,7 @@ uintptr_t FindLarpImage() {
     for (DWORD i = 0; i < n; i++) {
         wchar_t name[MAX_PATH];
         if (GetModuleBaseNameW(GetCurrentProcess(), mods[i], name, MAX_PATH) &&
-            IsGameImage(name)) return (uintptr_t)mods[i];
+            IsGameImage(name) && ReachesTo(mods[i], kGpsManagerRva + 8)) return (uintptr_t)mods[i];
     }
     return 0;
 }
@@ -236,12 +236,13 @@ float kJunctionTurnDeg = 25.f;  // a junction is a turn past this (settings: Jun
 float kExitDeg = 3.f;           // an exit / merge needs only this much (settings: ExitDeg)
 float kForkDeg = 8.f;           // a motorway or ramp fork, keep left/right (settings: ForkDeg)
 
-bool ReadF32(uintptr_t a, float& o) { __try { o = *(volatile float*)a; return true; } __except (EXCEPTION_EXECUTE_HANDLER) { return false; } }
-bool ReadI32(uintptr_t a, int32_t& o) { __try { o = *(volatile int32_t*)a; return true; } __except (EXCEPTION_EXECUTE_HANDLER) { return false; } }
+bool ReadF32(uintptr_t a, float& o) { __try { RawRead(a, o); return true; } __except (EXCEPTION_EXECUTE_HANDLER) { return false; } }
+bool ReadI32(uintptr_t a, int32_t& o) { __try { RawRead(a, o); return true; } __except (EXCEPTION_EXECUTE_HANDLER) { return false; } }
 
 // a guarded copy of a whole array
+__declspec(noinline) void RawCopy(void* out, uintptr_t a, size_t n) { memcpy(out, (const void*)a, n); }
 bool ReadBlock(uintptr_t a, void* out, size_t n) {
-    __try { memcpy(out, (const void*)a, n); return true; } __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
+    __try { RawCopy(out, a, n); return true; } __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
 }
 
 uintptr_t SlotData(int slot) {
@@ -642,7 +643,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info) {
     g_host = host;
     info->size = sizeof(*info);
     info->abi_major = VISE_ABI_MAJOR; info->abi_minor = VISE_ABI_MINOR;
-    static const char kName[] = "Auto Indicators", kVer[] = "1.0.2-clancy.2", kAuthor[] = "LoronsoDev";
+    static const char kName[] = "Auto Indicators", kVer[] = "1.0.2-clancy.3", kAuthor[] = "LoronsoDev";
     info->name = {kName, sizeof(kName) - 1}; info->version = {kVer, sizeof(kVer) - 1}; info->author = {kAuthor, sizeof(kAuthor) - 1};
 
     // the hashes above were read for 1.0.2.1 and are called by hash; the names only serve this
@@ -661,7 +662,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info) {
     InitSettingsPath();
     if (g_iniPath[0]) LoadSettings(true);
     if (host->register_script(host->ctx, Script, nullptr, &g_script) != VISE_OK) return VISE_ERR_UNAVAILABLE;
-    Log(VISE_LOG_INFO, "AutoIndicators 1.0.2-clancy.2 loaded (Ctrl+Shift+I toggles); using the game's junctions");
+    Log(VISE_LOG_INFO, "AutoIndicators 1.0.2-clancy.3 loaded (Ctrl+Shift+I toggles); using the game's junctions");
     return VISE_OK;
 }
 

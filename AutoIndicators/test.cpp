@@ -132,6 +132,20 @@ int main(int argc, char** argv) {
         check("another build: no address", (long long)HostGameImage(&h, 16), 0);
         t.coff_timestamp = 0; name("1.0.2.1"); check("VISE: build known", IsKnownBuild(t), 1);
     }
+    // the game's own DLLs carry the same kind of name in the runner's cache: they are not the game
+    {
+        char from[MAX_PATH], to[MAX_PATH];
+        GetSystemDirectoryA(from, MAX_PATH); strcat_s(from, "\\version.dll");
+        GetTempPathA(MAX_PATH, to); strcat_s(to, "larp-image-0000000000000001.dll");
+        CopyFileA(from, to, FALSE);
+        HMODULE m = LoadLibraryA(to);
+        check("a small larp-image is loaded", m != nullptr, 1);
+        check("a small larp-image is not the game", (long long)FindLarpImage(), 0);
+        if (m) FreeLibrary(m);
+        DeleteFileA(to);
+    }
+    { uint64_t q; uint8_t b; float f; int32_t i; char k[64];
+      check("an address with nothing there: refused, no crash", ReadU64(16, q) || ReadU8(16, b) || ReadF32(16, f) || ReadI32(16, i) || ReadBlock(16, k, 64), 0); }
     check("image: larp name", IsGameImage(L"larp-image-b99f876b74d4a77f.dll"), 1);
     check("image: Clancy name", IsGameImage(L"clancy-image-b99f876b74d4a77f.dll"), 1);
     check("image: Clancy name, other case", IsGameImage(L"Clancy-Image-b99f876b74d4a77f.DLL"), 1);

@@ -50,6 +50,35 @@ int main() {
         check("another build: no address", (long long)HostGameImage(&h, 16), 0);
         t.coff_timestamp = 0; name("1.0.2.1"); check("VISE: build known", IsKnownBuild(t), 1);
     }
+    // the game's own DLLs carry the same kind of name in the runner's cache: they are not the game
+    {
+        char from[MAX_PATH], to[MAX_PATH];
+        GetSystemDirectoryA(from, MAX_PATH); strcat_s(from, "\\version.dll");
+        GetTempPathA(MAX_PATH, to); strcat_s(to, "larp-image-0000000000000001.dll");
+        CopyFileA(from, to, FALSE);
+        HMODULE m = LoadLibraryA(to);
+        check("a small larp-image is loaded", m != nullptr, 1);
+        check("a small larp-image is not the game", (long long)FindLarpImage(), 0);
+        if (m) FreeLibrary(m);
+        DeleteFileA(to);
+    }
+    { int v = 0; check("an address with nothing there: refused, no crash", ReadInt(16, v), 0); check("the same when writing", WriteInt(16, 1), 0); }
+    // the whole way, as in Victory Bogdy: the game's place comes from the host
+    {
+        static uint8_t* game = (uint8_t*)VirtualAlloc(nullptr, 0xB06D000, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
+        static vise_host_api_v1 h{}; h.size = sizeof(h);
+        h.log = [](void*, vise_log_level_t, vise_str_view_t) {};
+        h.target_image = [](void*, vise_target_image_info_v1* o) -> vise_status_t {
+            o->coff_timestamp = kGameStamp; o->base_address = (uint64_t)game; o->image_size = 0xB06D000;
+            o->build = {"Xbox Series 1.0.2.1", 19}; return VISE_OK; };
+        *(int*)(game + kVolumeOffset) = 7;
+        g_host = &h; g_enabled = true; g_base = 0; g_disabled = false; g_iniCheckAt = ~0ull;
+        OnTick(nullptr, 0);
+        check("ViceHook: the mod reads the game's volume", g_volume.load(), 7);
+        check("ViceHook: the mod stays on", g_disabled.load(), 0);
+        check("ViceHook: it can write the volume", WriteInt(g_base + kVolumeOffset, 8) && *(int*)(game + kVolumeOffset) == 8, 1);
+        g_host = nullptr; g_base = 0; g_iniCheckAt = 0;
+    }
     check("image: larp name", IsGameImage(L"larp-image-b99f876b74d4a77f.dll"), 1);
     check("image: Clancy name", IsGameImage(L"clancy-image-b99f876b74d4a77f.dll"), 1);
     check("image: Clancy name, other case", IsGameImage(L"Clancy-Image-b99f876b74d4a77f.DLL"), 1);

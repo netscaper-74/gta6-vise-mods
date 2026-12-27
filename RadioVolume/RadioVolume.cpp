@@ -309,15 +309,15 @@ void Log(vise_log_level_t lvl, const char* fmt, ...) {
 
 // --- guarded memory access (no C++ objects in these frames: SEH only) ------
 bool ReadInt(uintptr_t addr, int& out) {
-    __try { out = *(volatile int*)addr; return true; }
+    __try { RawRead(addr, out); return true; }
     __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
 }
 bool ReadByte(uintptr_t addr, unsigned char& out) {
-    __try { out = *(volatile unsigned char*)addr; return true; }
+    __try { RawRead(addr, out); return true; }
     __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
 }
 bool WriteInt(uintptr_t addr, int v) {
-    __try { *(volatile int*)addr = v; return true; }
+    __try { RawWrite(addr, v); return true; }
     __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
 }
 
@@ -342,7 +342,7 @@ uintptr_t FindLarpImage() {
     for (DWORD i = 0; i < n; i++) {
         wchar_t name[MAX_PATH];
         if (GetModuleBaseNameW(GetCurrentProcess(), mods[i], name, MAX_PATH) &&
-            IsGameImage(name))
+            IsGameImage(name) && ReachesTo(mods[i], kVolumeOffset + 4))
             return (uintptr_t)mods[i];
     }
     return 0;
@@ -565,7 +565,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info) {
     info->size = sizeof(*info);
     info->abi_major = VISE_ABI_MAJOR;
     info->abi_minor = VISE_ABI_MINOR;
-    static const char kName[] = "Radio Volume", kVer[] = "1.0.1-clancy.4", kAuthor[] = "LoronsoDev (offsets: SpurgtFuglen, MIT)";
+    static const char kName[] = "Radio Volume", kVer[] = "1.0.1-clancy.5", kAuthor[] = "LoronsoDev (offsets: SpurgtFuglen, MIT)";
     info->name    = {kName, sizeof(kName) - 1};
     info->version = {kVer, sizeof(kVer) - 1};
     info->author  = {kAuthor, sizeof(kAuthor) - 1};
@@ -581,7 +581,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info) {
     static const char kUiEvt[] = "radio_volume:ui_ready";
     if (host->subscribe_event(host->ctx, {kUiEvt, sizeof(kUiEvt) - 1}, OnUiReady, nullptr, &g_uiSub) != VISE_OK)
         Log(VISE_LOG_WARN, "RadioVolume: could not listen for the game-look UI; using the plain overlay");
-    Log(VISE_LOG_INFO, "RadioVolume 1.0.1-clancy.4 loaded on VISE ABI %u.%u (hold Q / D-Pad Left in a vehicle, then Up/Down or Y/B)",
+    Log(VISE_LOG_INFO, "RadioVolume 1.0.1-clancy.5 loaded on VISE ABI %u.%u (hold Q / D-Pad Left in a vehicle, then Up/Down or Y/B)",
         host->abi_major, host->abi_minor);
     return VISE_OK;
 }
