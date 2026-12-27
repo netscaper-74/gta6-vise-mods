@@ -3,8 +3,8 @@
 ## 1.2.1-clancy.5
 
 The original developer of these mods is [LoronsoDev](https://github.com/LoronsoDev/gta6-vise-mods):
-thank you for making and sharing them! This is only a version of their 1.2.1 for the Clancy launcher
-and for ViceHook (Victory Bogdy). RadioVolume's idea and game offsets come from SpurgtFuglen's
+thank you for making and sharing them! This is only an adapted version of their 1.2.1, for any launcher
+that runs VISE or ViceHook. RadioVolume's idea and game offsets come from SpurgtFuglen's
 [Radio Volume Control](https://github.com/SpurgtFuglen/Radio-Volume-Control) (MIT): thank you too!
 
 ### Fixed, both mods
@@ -15,10 +15,10 @@ and for ViceHook (Victory Bogdy). RadioVolume's idea and game offsets come from 
 - Reading a wrong address can no longer stop a mod, whichever compiler it was built with.
 
 Versions: RadioVolume 1.0.1-clancy.5, AutoIndicators 1.0.2-clancy.3. Settings you already saved are kept.
-On Clancy nothing changes.
+With VISE nothing changes.
 
 Status: the fault was seen in the game with Victory Bogdy V3.2 DELUXE, and the new tests repeat it. The
-fixed mods were started with ViceHook 0.16.0 outside the game, but not yet driven with. On Clancy 2.1.0
+fixed mods were started with ViceHook 0.16.0 outside the game, but not yet driven with. With VISE
 the versions before were used in the game, with a DualSense connected by cable.
 
 RealisticDamage and ImmersiveLights are not packed here: get them from

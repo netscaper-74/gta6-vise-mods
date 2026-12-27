@@ -1,61 +1,64 @@
-# LoronsoDev's AutoIndicators and RadioVolume, for Clancy
+# LoronsoDev's AutoIndicators and RadioVolume, for VISE and ViceHook
 
 > **The original developer of these mods is [LoronsoDev](https://github.com/LoronsoDev/gta6-vise-mods).**
 > They made AutoIndicators and RadioVolume, and all the credit is theirs. **Thank you, LoronsoDev,**
 > for these mods and for sharing them under the MIT license!
 >
-> **This is only a version for the [Clancy](https://github.com/ka1qux/clancy-larp) launcher and for
-> ViceHook (Victory Bogdy).** Both mods also find the game there, RadioVolume reads a DualSense on Clancy
-> (hold D-Pad Left, then Triangle / Circle), and it has an on / off switch (`Enabled` in its .ini). It is
-> not made or checked by LoronsoDev, so please report problems of this version here, not to them.
+> **This is only an adapted version, for any launcher that runs
+> [VISE](https://github.com/letilav0/VISE) (0.8.0 or newer) or ViceHook.** The mods find the game on more
+> launchers, RadioVolume can read a DualSense by itself (hold D-Pad Left, then Triangle / Circle), and it
+> has an on / off switch (`Enabled` in its .ini). It is not made or checked by LoronsoDev, so please
+> report problems of this version here, not to them.
 >
 > **Does Circle also skip a song?** Some Spotify mods use the same buttons. Put the volume on the left
 > stick instead: `PadUp=LStickUp` and `PadDown=LStickDown` in `plugins\RadioVolume\RadioVolume.ini`,
 > or pick them in VISE Menu (Extensions & Custom Menus → Radio Volume).
 >
-> **Another launcher?** Use [LoronsoDev's original releases](https://github.com/LoronsoDev/gta6-vise-mods/releases).
->
-> **Status:** used in the game on Clancy 2.1.0, with a DualSense connected by cable. The left stick
-> and Bluetooth were only checked with automatic tests so far. Other controllers are not read by
-> RadioVolume on Clancy: use the keyboard (hold Q, then ↑ / ↓). With ViceHook (Victory
-> Bogdy), take 1.2.1-clancy.5 or newer: the one before did not work there. The fix was checked with
-> automatic tests and outside the game (ViceHook 0.16.0), not yet in the game.
+> **Status:** used in the game with VISE and a DualSense connected by cable. The left stick and Bluetooth
+> were only checked with automatic tests so far. If your launcher has no `SDL3.dll`, RadioVolume reads
+> only the DualSense: with another controller, use the keyboard (hold Q, then ↑ / ↓). With ViceHook, take
+> 1.2.1-clancy.5 or newer: the one before did not work there. That fix was checked with automatic tests
+> and outside the game (ViceHook 0.16.0), not yet in the game.
 
 > **Le développeur d'origine de ces mods est [LoronsoDev](https://github.com/LoronsoDev/gta6-vise-mods).**
 > AutoIndicators et RadioVolume sont son travail, et tout le mérite lui revient. **Merci à LoronsoDev**
 > pour ces mods et pour leur partage sous licence MIT !
 >
-> **Ceci est juste une version pour le launcher [Clancy](https://github.com/ka1qux/clancy-larp) et pour
-> ViceHook (Victory Bogdy).** Les deux mods y trouvent aussi le jeu, RadioVolume lit la DualSense avec
-> Clancy (maintenir la flèche gauche, puis triangle / rond) et il a un interrupteur (`Enabled` dans son
-> .ini). Elle n'est ni faite ni vérifiée par LoronsoDev : signale ses problèmes ici, pas à LoronsoDev.
+> **Ceci est juste une version adaptée, pour tous les launchers qui utilisent
+> [VISE](https://github.com/letilav0/VISE) (0.8.0 ou plus récent) ou ViceHook.** Les mods trouvent le jeu
+> sur plus de launchers, RadioVolume sait lire la DualSense tout seul (maintenir la flèche gauche, puis
+> triangle / rond) et il a un interrupteur (`Enabled` dans son .ini). Elle n'est ni faite ni vérifiée par
+> LoronsoDev : signale ses problèmes ici, pas à LoronsoDev.
 >
 > **Rond change aussi de musique ?** Certains mods Spotify utilisent les mêmes boutons. Mets alors le
 > volume sur le joystick gauche : `PadUp=LStickUp` et `PadDown=LStickDown` dans
 > `plugins\RadioVolume\RadioVolume.ini`, ou choisis-les dans le menu VISE (Extensions & Custom Menus →
 > Radio Volume).
 >
-> **Un autre launcher ?** Prends les [versions d'origine de LoronsoDev](https://github.com/LoronsoDev/gta6-vise-mods/releases).
->
-> **État :** utilisés en jeu avec Clancy 2.1.0 et une DualSense branchée par câble. Le joystick gauche
-> et le Bluetooth n'ont été vérifiés que par des tests automatiques pour l'instant. RadioVolume ne lit
-> pas les autres manettes avec Clancy : utilise le clavier (maintenir Q, puis ↑ / ↓). Avec ViceHook
-> (Victory Bogdy), prends la 1.2.1-clancy.5 ou plus récente : celle d'avant n'y marchait pas. La
-> correction a été vérifiée par des tests automatiques et hors du jeu (ViceHook 0.16.0), pas encore en jeu.
+> **État :** utilisés en jeu avec VISE et une DualSense branchée par câble. Le joystick gauche et le
+> Bluetooth n'ont été vérifiés que par des tests automatiques pour l'instant. Si ton launcher n'a pas de
+> `SDL3.dll`, RadioVolume lit seulement la DualSense : avec une autre manette, utilise le clavier
+> (maintenir Q, puis ↑ / ↓). Avec ViceHook, prends la 1.2.1-clancy.5 ou plus récente : celle d'avant n'y
+> marchait pas. Cette correction a été vérifiée par des tests automatiques et hors du jeu (ViceHook
+> 0.16.0), pas encore en jeu.
 
-**Install on Clancy:** close the game, then extract the zip from
-[Releases](https://github.com/netscaper-74/gta6-vise-mods/releases) into `Clancy\mods\vise\`
-(the folder with `vise_core.dll`).
+The "clancy" in the version numbers is only a leftover from the first release: it is the same file for
+every launcher. / Le « clancy » des numéros de version vient seulement de la première version : c'est le
+même fichier pour tous les launchers.
 
-**Install with ViceHook (Victory Bogdy):** close the game, then put the two `.asi` files of the zip's
-`plugins` folder into the `mods` folder, next to `ViceHook.dll`.
+**Install with VISE:** close the game, then extract the zip from
+[Releases](https://github.com/netscaper-74/gta6-vise-mods/releases) into the VISE folder (the one with
+`vise_core.dll`: the launcher's folder, or its `mods\vise\` folder).
 
-**Installation sur Clancy :** ferme le jeu, puis extrais le zip de la page
-[Releases](https://github.com/netscaper-74/gta6-vise-mods/releases) dans `Clancy\mods\vise\`
-(le dossier qui contient `vise_core.dll`).
+**Install with ViceHook:** close the game, then put the two `.asi` files of the zip's `plugins` folder
+into the `mods` folder, next to `ViceHook.dll`.
 
-**Installation avec ViceHook (Victory Bogdy) :** ferme le jeu, puis mets les deux fichiers `.asi` du
-dossier `plugins` du zip dans le dossier `mods`, à côté de `ViceHook.dll`.
+**Installation avec VISE :** ferme le jeu, puis extrais le zip de la page
+[Releases](https://github.com/netscaper-74/gta6-vise-mods/releases) dans le dossier de VISE (celui qui
+contient `vise_core.dll` : le dossier du launcher, ou son dossier `mods\vise\`).
+
+**Installation avec ViceHook :** ferme le jeu, puis mets les deux fichiers `.asi` du dossier `plugins` du
+zip dans le dossier `mods`, à côté de `ViceHook.dll`.
 
 Below is LoronsoDev's own README.
 
