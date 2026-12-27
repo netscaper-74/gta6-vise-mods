@@ -1,5 +1,34 @@
 # Changelog
 
+## 1.2.1-clancy.4
+
+The original developer of these mods is [LoronsoDev](https://github.com/LoronsoDev/gta6-vise-mods):
+thank you for making and sharing them! This is only a version of their 1.2.1 for the Clancy launcher
+and, from now on, for ViceHook (Victory Bogdy). RadioVolume's idea and game offsets come from
+SpurgtFuglen's [Radio Volume Control](https://github.com/SpurgtFuglen/Radio-Volume-Control) (MIT):
+thank you too!
+
+### Both mods
+- They now start with ViceHook too, the mod loader of Victory Bogdy. ViceHook gives the game's version
+  another name ("Xbox Series 1.0.2.1"), so both mods refused to start there, and with an engine that
+  runs the game as its own program they could not find it. Nothing changes with VISE.
+- With ViceHook, put the two `.asi` files in the `mods` folder, next to `ViceHook.dll`. Settings are in
+  the .ini files there: VISE Menu's pages and the game-look slider need VISE.
+
+### RadioVolume 1.0.1-clancy.4
+- An on / off switch: `Enabled` in `RadioVolume.ini`, or VISE Menu: Extensions & Custom Menus > Radio
+  Volume. On by default, and settings you already saved are kept.
+
+### AutoIndicators 1.0.2-clancy.2
+- ViceHook support only.
+
+Status: with ViceHook 0.16.0 (Victory Bogdy V3.2 DELUXE) both mods were only started outside the game,
+not yet driven with. The left stick was only checked with automatic tests. The two mods were used in the
+game on Clancy 2.1.0, with a DualSense connected by cable.
+
+RealisticDamage and ImmersiveLights are not packed here: get them from
+[LoronsoDev's releases](https://github.com/LoronsoDev/gta6-vise-mods/releases).
+
 ## 1.2.1-clancy.3
 
 The original developer of these mods is [LoronsoDev](https://github.com/LoronsoDev/gta6-vise-mods):

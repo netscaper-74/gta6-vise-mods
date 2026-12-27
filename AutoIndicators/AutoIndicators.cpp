@@ -31,6 +31,7 @@
 #include <initializer_list>
 #include "vise.h"
 #include "vise_menu_ext.h"
+#include "vicehook_host.h"
 
 namespace {
 
@@ -627,7 +628,9 @@ void VISE_CALL Script(void*) {
         toggleWas = toggle;
 
         if (g_broken || !g_enabled.load()) { if (!g_broken) AllOff(); continue; }
-        if (!g_base) { g_base = FindLarpImage(); if (!g_base) continue; }
+        if (!g_base) g_base = FindLarpImage();
+        if (!g_base) g_base = HostGameImage(g_host, kGpsManagerRva + 8);
+        if (!g_base) continue;
         Step();
     }
 }
@@ -639,7 +642,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info) {
     g_host = host;
     info->size = sizeof(*info);
     info->abi_major = VISE_ABI_MAJOR; info->abi_minor = VISE_ABI_MINOR;
-    static const char kName[] = "Auto Indicators", kVer[] = "1.0.2-clancy.1", kAuthor[] = "LoronsoDev";
+    static const char kName[] = "Auto Indicators", kVer[] = "1.0.2-clancy.2", kAuthor[] = "LoronsoDev";
     info->name = {kName, sizeof(kName) - 1}; info->version = {kVer, sizeof(kVer) - 1}; info->author = {kAuthor, sizeof(kAuthor) - 1};
 
     // the hashes above were read for 1.0.2.1 and are called by hash; the names only serve this
@@ -651,15 +654,14 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info) {
             Log(VISE_LOG_INFO, "AutoIndicators: VISE's native map does not list %s as 0x%016llX; using the hash", n->name, (unsigned long long)n->hash);
     }
     vise_target_image_info_v1 ti{}; ti.size = sizeof(ti);
-    if (host->target_image(host->ctx, &ti) == VISE_OK && ti.build.len &&
-        !(ti.build.len == 7 && memcmp(ti.build.data, "1.0.2.1", 7) == 0)) {
+    if (host->target_image(host->ctx, &ti) == VISE_OK && ti.build.len && !IsKnownBuild(ti)) {
         Log(VISE_LOG_WARN, "AutoIndicators: game build is not 1.0.2.1; not starting");
         return VISE_ERR_NOT_SUPPORTED;
     }
     InitSettingsPath();
     if (g_iniPath[0]) LoadSettings(true);
     if (host->register_script(host->ctx, Script, nullptr, &g_script) != VISE_OK) return VISE_ERR_UNAVAILABLE;
-    Log(VISE_LOG_INFO, "AutoIndicators 1.0.2-clancy.1 loaded (Ctrl+Shift+I toggles); using the game's junctions");
+    Log(VISE_LOG_INFO, "AutoIndicators 1.0.2-clancy.2 loaded (Ctrl+Shift+I toggles); using the game's junctions");
     return VISE_OK;
 }
 

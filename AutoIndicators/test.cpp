@@ -115,6 +115,23 @@ int main(int argc, char** argv) {
         check("ini: garbage keeps default", (long long)kJunctionTurnDeg, 25);
         DeleteFileA(g_iniPath);
     }
+    // ViceHook (Victory Bogdy): its own name for the build, and the game as the program itself
+    {
+        static vise_target_image_info_v1 t; static vise_status_t st;
+        t = {}; t.size = sizeof(t); t.coff_timestamp = kGameStamp; t.base_address = 0x140000000; t.image_size = 0xB06D000; st = VISE_OK;
+        vise_host_api_v1 h{}; h.size = sizeof(h);
+        h.target_image = [](void*, vise_target_image_info_v1* o) -> vise_status_t { *o = t; return st; };
+        auto name = [](const char* n) { t.build = {n, strlen(n)}; };
+        name("Xbox Series 1.0.2.1");
+        check("ViceHook: build known", IsKnownBuild(t), 1);
+        check("ViceHook: the game's address", (long long)HostGameImage(&h, 0x9F15E9C), 0x140000000);
+        check("ViceHook: never past the end of the game", (long long)HostGameImage(&h, 0xB06D000), 0);
+        st = VISE_ERR_UNAVAILABLE; check("ViceHook: game not there yet", (long long)HostGameImage(&h, 16), 0); st = VISE_OK;
+        t.coff_timestamp = 5; name("Xbox Series 1.0.3.0");
+        check("another build refused", IsKnownBuild(t), 0);
+        check("another build: no address", (long long)HostGameImage(&h, 16), 0);
+        t.coff_timestamp = 0; name("1.0.2.1"); check("VISE: build known", IsKnownBuild(t), 1);
+    }
     check("image: larp name", IsGameImage(L"larp-image-b99f876b74d4a77f.dll"), 1);
     check("image: Clancy name", IsGameImage(L"clancy-image-b99f876b74d4a77f.dll"), 1);
     check("image: Clancy name, other case", IsGameImage(L"Clancy-Image-b99f876b74d4a77f.DLL"), 1);

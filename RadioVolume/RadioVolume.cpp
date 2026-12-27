@@ -26,6 +26,7 @@
 #include <cctype>
 #include "vise.h"
 #include "vise_menu_ext.h"
+#include "vicehook_host.h"
 #include "dualsense.h"
 
 namespace {
@@ -66,6 +67,7 @@ constexpr ULONGLONG kRepeatMs = 160;
 constexpr int g_fadeInMs = 150, g_fadeOutMs = 200;
 // the game's media volume has 11 levels (0..10): one press moves one level (10 %), like its slider
 constexpr int g_step = 1;
+std::atomic<bool> g_enabled{true};      // Enabled in the ini
 char g_iniPath[MAX_PATH] = {};
 FILETIME g_iniTime = {};
 ULONGLONG g_iniCheckAt = 0;
@@ -77,6 +79,9 @@ const char kDefaultIni[] =
 "; With VISE Menu installed the same settings are under Extensions & Custom Menus.\r\n"
 "\r\n"
 "[RadioVolume]\r\n"
+"; 1 = on, 0 = off\r\n"
+"Enabled=1\r\n"
+"\r\n"
 "; Controller buttons: A B X Y LB RB LS RS View Menu DPadUp DPadDown DPadLeft DPadRight LStickUp LStickDown\r\n"
 "PadUp=Y\r\n"
 "PadDown=B\r\n"
@@ -124,6 +129,7 @@ void LoadSettings(bool first) {
     }
     if (!first && CompareFileTime(&fa.ftLastWriteTime, &g_iniTime) == 0) return;
     g_iniTime = fa.ftLastWriteTime;
+    g_enabled = GetPrivateProfileIntA("RadioVolume", "Enabled", 1, g_iniPath) != 0;
     ParsePad("DPadLeft", g_padHold);
     ParseKey("Q", g_keyHold);
     ReadBind("PadUp", "Y", true, g_padUp);
@@ -151,7 +157,7 @@ const char* const kKeyNames[] = {"Q", "E", "R", "F", "T", "G", "Z", "X", "C", "V
                                  "PageUp", "PageDown", "Home", "End", "Insert", "Delete", "Add", "Subtract"};
 constexpr uint32_t kPadCount = sizeof(kPadNames) / sizeof(kPadNames[0]);
 constexpr uint32_t kKeyCount = sizeof(kKeyNames) / sizeof(kKeyNames[0]);
-vise_menu_ext_handle_t g_mSub = 0, g_mPadUp = 0, g_mPadDown = 0, g_mKeyUp = 0, g_mKeyDown = 0, g_mStatus = 0;
+vise_menu_ext_handle_t g_mSub = 0, g_mPadUp = 0, g_mPadDown = 0, g_mKeyUp = 0, g_mKeyDown = 0, g_mStatus = 0, g_mEnabled = 0;
 
 int IndexOf(const char* const* list, uint32_t n, const char* name) {
     for (uint32_t i = 0; i < n; i++) if (_stricmp(list[i], name) == 0) return (int)i;
@@ -169,6 +175,7 @@ void VISE_CALL OnPadDown(void*, int32_t i) { PutPad("PadDown", i); }
 void VISE_CALL OnKeyUp(void*, int32_t i) { PutKey("KeyUp", i); }
 void VISE_CALL OnKeyDown(void*, int32_t i) { PutKey("KeyDown", i); }
 
+void VISE_CALL OnEnabled(void*, int32_t v) { IniPut("Enabled", v ? "1" : "0"); }
 void VISE_CALL OnReset(void*) { g_resetNow = true; }
 
 void TryAttachMenu() {
@@ -183,6 +190,7 @@ void TryAttachMenu() {
     g_menu = m;
     auto pi = [](const Bind& b) { int i = IndexOf(kPadNames, kPadCount, b.name); return i < 0 ? 0 : i; };
     auto ki = [](const Bind& b) { int i = IndexOf(kKeyNames, kKeyCount, b.name); return i < 0 ? 0 : i; };
+    m->register_toggle(kPage, "Enabled", "Switch the mod on or off.", g_enabled ? 1 : 0, OnEnabled, nullptr, &g_mEnabled);
     m->register_info(kPage, "Volume", "-", &g_mStatus);
     m->register_info(kPage, "How", "Hold D-Pad Left / Q (the radio wheel) and press volume up / down.", &g_mDummy);
     m->register_header(kPage, "Controller", &g_mDummy);
@@ -204,7 +212,7 @@ void SyncMenu() {
     };
     setl(g_mPadUp, kPadNames, kPadCount, g_padUp); setl(g_mPadDown, kPadNames, kPadCount, g_padDown);
     setl(g_mKeyUp, kKeyNames, kKeyCount, g_keyUp); setl(g_mKeyDown, kKeyNames, kKeyCount, g_keyDown);
-
+    if (g_mEnabled) m->set_toggle_state(g_mEnabled, g_enabled ? 1 : 0);
 }
 int g_menuShownVol = -2;
 void MenuVolume(int vol) {
@@ -342,8 +350,9 @@ uintptr_t FindLarpImage() {
 
 bool Resolve() {
     if (g_base) return true;
-    if (g_resolveTries++ > 600) { Disable("no larp-image-* or clancy-image-* module found"); return false; }
+    if (g_resolveTries++ > 600) { Disable("the game was not found (no larp-image-* or clancy-image-* module, and the host does not say where it is)"); return false; }
     uintptr_t base = FindLarpImage();
+    if (!base) base = HostGameImage(g_host, kVolumeOffset + 4);
     if (!base) return false;
 
     vise_target_image_info_v1 info{}; info.size = sizeof(info);
@@ -351,7 +360,7 @@ bool Resolve() {
         if (info.base_address != base)
             Log(VISE_LOG_WARN, "RadioVolume: VISE target image 0x%llx differs from the runner's image 0x%llx; using the runner's",
                 (unsigned long long)info.base_address, (unsigned long long)base);
-        if (info.build.len && !(info.build.len == 7 && memcmp(info.build.data, "1.0.2.1", 7) == 0)) {
+        if (info.build.len && !IsKnownBuild(info)) {
             Disable("game build is not 1.0.2.1");
             return false;
         }
@@ -450,6 +459,12 @@ void VISE_CALL OnTick(void*, double) {
     }
     if (g_reloadNow.exchange(false) || now >= g_iniCheckAt) { g_iniCheckAt = now + 2000; LoadSettings(false); }
 
+    if (!g_enabled.load()) {      // switched off: let go of everything
+        if (g_held.exchange(false)) Emit(false, g_padMode.load(), g_volume.load(), false);
+        g_ds.Poll(false, now);
+        g_wasStepping = false;
+        return;
+    }
     if (g_disabled.load() || !Resolve()) { g_held = false; return; }
 
     int vol = 0; unsigned char wheel = 0;
@@ -550,7 +565,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info) {
     info->size = sizeof(*info);
     info->abi_major = VISE_ABI_MAJOR;
     info->abi_minor = VISE_ABI_MINOR;
-    static const char kName[] = "Radio Volume", kVer[] = "1.0.1-clancy.3", kAuthor[] = "LoronsoDev (offsets: SpurgtFuglen, MIT)";
+    static const char kName[] = "Radio Volume", kVer[] = "1.0.1-clancy.4", kAuthor[] = "LoronsoDev (offsets: SpurgtFuglen, MIT)";
     info->name    = {kName, sizeof(kName) - 1};
     info->version = {kVer, sizeof(kVer) - 1};
     info->author  = {kAuthor, sizeof(kAuthor) - 1};
@@ -566,7 +581,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1* host, vise_plugin_info_v1* info) {
     static const char kUiEvt[] = "radio_volume:ui_ready";
     if (host->subscribe_event(host->ctx, {kUiEvt, sizeof(kUiEvt) - 1}, OnUiReady, nullptr, &g_uiSub) != VISE_OK)
         Log(VISE_LOG_WARN, "RadioVolume: could not listen for the game-look UI; using the plain overlay");
-    Log(VISE_LOG_INFO, "RadioVolume 1.0.1-clancy.3 loaded on VISE ABI %u.%u (hold Q / D-Pad Left in a vehicle, then Up/Down or Y/B)",
+    Log(VISE_LOG_INFO, "RadioVolume 1.0.1-clancy.4 loaded on VISE ABI %u.%u (hold Q / D-Pad Left in a vehicle, then Up/Down or Y/B)",
         host->abi_major, host->abi_minor);
     return VISE_OK;
 }
