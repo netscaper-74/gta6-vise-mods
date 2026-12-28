@@ -1,5 +1,7 @@
 # LoronsoDev's AutoIndicators and RadioVolume, for VISE and ViceHook
 
+![Auto Indicators and Radio Volume: original mods by LoronsoDev, adapted version V2 for every launcher with VISE or ViceHook](docs/cover-v2.png)
+
 > **The original developer of these mods is [LoronsoDev](https://github.com/LoronsoDev/gta6-vise-mods).**
 > They made AutoIndicators and RadioVolume, and all the credit is theirs. **Thank you, LoronsoDev,**
 > for these mods and for sharing them under the MIT license!
